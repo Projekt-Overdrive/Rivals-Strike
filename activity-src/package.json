@@ -1,1 +1,20 @@
-
+{
+  "name": "rivals-strike-activity",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@discord/embedded-app-sdk": "latest",
+    "@fontsource/chakra-petch": "latest",
+    "@fontsource/jetbrains-mono": "latest",
+    "@fontsource/plus-jakarta-sans": "latest",
+    "@supabase/supabase-js": "^2",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

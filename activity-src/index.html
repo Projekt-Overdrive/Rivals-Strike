@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rivals Strike — 3D Arena Shooter</title>
+  <meta name="description" content="3D Arena Shooter with Loadout Armory, Practice Range, Duel, and Customizable Controls." />
+  <meta property="og:title" content="Rivals Strike" />
+  <meta property="og:description" content="3D Arena Shooter with Loadout Armory, Practice Range, Duel, and Customizable Controls." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+  <div id="popups"></div>
+
+  <div id="live-toast"></div>
+
+  <!-- HOME SCREEN -->
+  <div id="home-screen">
+    <div class="home-top">
+      <div style="display:flex;align-items:center;gap:10px;pointer-events:auto;flex-wrap:wrap;">
+        <button id="back-menu-btn" class="btn btn-ghost" style="display:none;padding:6px 11px;font-size:12px;">← Menu</button>
+        <div class="hud-box brand-box">
+          <span class="font-display" style="font-size:16px;font-weight:700;color:#fff;">Rivals Strike</span>
+          <span style="color:#475569;">/</span>
+          <span id="home-subtitle" style="font-size:12px;color:#cbd5e1;">Main Menu</span>
+        </div>
+        <div id="lo-slot-switcher" class="seg-group" style="display:none;border:1px solid rgba(255,255,255,0.1);background:rgba(15,23,42,0.9);">
+          <button id="inspect-primary-btn" class="seg-btn active-sky">[1] VX-47 Carbine</button>
+          <button id="inspect-secondary-btn" class="seg-btn">[2] P-12 Tactical</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;pointer-events:auto;flex-wrap:wrap;">
+        <button id="home-coins-btn" class="coin-pill" type="button" title="Coins &amp; Account">
+          <span class="coin-dot">C</span>
+          <span id="home-coins-val" class="font-mono-num">0</span>
+          <span id="home-acc-tag" class="acc-mini-tag">Guest</span>
+        </button>
+        <div class="seg-group" style="border:1px solid rgba(255,255,255,0.12);background:rgba(2,6,23,0.9);">
+          <button id="home-dev-pc" class="seg-btn active-sky">PC</button>
+          <button id="home-dev-mobile" class="seg-btn">Mobile</button>
+        </div>
+        <button id="home-mute-btn" class="btn btn-ghost">Sound On</button>
+        <button id="lo-deploy-btn" class="btn btn-primary font-display" style="display:none;padding:7px 15px;font-size:12px;">Deploy</button>
+      </div>
+    </div>
+
+    <!-- MAIN MENU: Full-Screen Command Center -->
+    <div id="main-menu-panel" class="menu-panel">
+      <div class="menu-workspace">
+        <div class="menu-left-col">
+          <div>
+            <h1 class="font-display" style="margin:0;font-size:clamp(30px, 3.6vw, 44px);font-weight:700;color:#fff;letter-spacing:0.02em;text-transform:uppercase;line-height:1.05;">Rivals Strike</h1>
+            <div style="margin-top:6px;font-size:13px;color:#94a3b8;">Tactical 3D Arena Shooter · 4 Arenas · 25 Weapons &amp; Gunsmith Attachments</div>
+          </div>
+
+          <div class="menu-primary-grid">
+            <button id="menu-duel-btn" class="menu-btn menu-btn-duel" style="padding:18px 20px;">
+              <div class="menu-btn-left">
+                <span class="menu-ico" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M9.5 14.5 3 21"/><path d="M21 3v3l-6.5 6.5"/></svg>
+                </span>
+                <div>
+                  <div class="font-display" style="font-size:20px;font-weight:700;text-transform:uppercase;">Duel Arena</div>
+                  <div style="font-size:11.5px;font-weight:700;color:#0f172a;">Live 1v1 · Live 2v2 · Solo vs AI</div>
+                </div>
+              </div>
+              <span class="menu-pill">PLAY</span>
+            </button>
+
+            <button id="menu-range-btn" class="menu-btn menu-btn-range" style="padding:18px 20px;">
+              <div class="menu-btn-left">
+                <span class="menu-ico" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+                </span>
+                <div>
+                  <div class="font-display" style="font-size:20px;font-weight:700;text-transform:uppercase;">Practice Range</div>
+                  <div style="font-size:11.5px;color:#e0f2fe;">Try any weapon across all 4 maps</div>
+                </div>
+              </div>
+              <span class="menu-pill">TRAIN</span>
+            </button>
+          </div>
+
+          <div class="menu-secondary-grid">
+            <button id="menu-loadout-btn" class="menu-btn menu-btn-loadout" style="padding:14px 16px;">
+              <div class="menu-btn-left">
+                <span class="menu-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M12 11v4M10 13h4"/></svg>
+                </span>
+                <div>
+                  <div class="font-display" style="font-size:17px;font-weight:700;text-transform:uppercase;">Loadout</div>
+                  <div style="font-size:11px;color:#cbd5e1;">Armory &amp; Gunsmith</div>
+                </div>
+              </div>
+              <span class="menu-pill">EDIT</span>
+            </button>
+
+            <button id="menu-settings-btn" class="menu-btn menu-btn-settings" style="padding:14px 16px;">
+              <div class="menu-btn-left">
+                <span class="menu-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                </span>
+                <div>
+                  <div class="font-display" style="font-size:17px;font-weight:700;text-transform:uppercase;">Settings</div>
+                  <div style="font-size:11px;color:#cbd5e1;">Aim, FOV &amp; Touch</div>
+                </div>
+              </div>
+              <span class="menu-pill">SETUP</span>
+            </button>
+
+            <button id="menu-account-btn" class="menu-btn menu-btn-account" style="padding:14px 16px;">
+              <div class="menu-btn-left">
+                <span class="menu-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <div style="min-width:0;">
+                  <div class="font-display" style="font-size:17px;font-weight:700;text-transform:uppercase;">Account</div>
+                  <div id="menu-account-sub" style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Sign up / Sign in · Cloud save</div>
+                </div>
+              </div>
+              <span id="menu-account-pill" class="menu-pill">SIGN IN</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="menu-right-col">
+          <div class="hub-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="font-size:11px;font-weight:700;color:#7dd3fc;text-transform:uppercase;letter-spacing:0.06em;">Active Loadout</div>
+                <div id="menu-build-name" class="font-display" style="margin-top:3px;font-size:18px;font-weight:700;color:#fff;">VX-47 Carbine + P-12 Tactical · Cobalt Strike</div>
+              </div>
+              <button id="menu-quick-armory-btn" type="button" class="btn btn-ghost" style="padding:6px 12px;font-size:11px;">Customize</button>
+            </div>
+            <div id="menu-build-mods" class="font-mono-num" style="font-size:11.5px;color:#94a3b8;">Holo Reflex · Heavy Compensator · Quick-Draw Mag · Tactical Stock</div>
+            <div id="menu-build-summary" class="font-mono-num" style="display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;font-size:12px;color:#e2e8f0;">
+              <span>DPS 231 (381 HS)</span><span>·</span><span>630 RPM</span><span>·</span><span>30 rds · 100% spd</span>
+            </div>
+          </div>
+
+          <div class="hub-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div style="font-size:11px;font-weight:700;color:#fbbf24;text-transform:uppercase;letter-spacing:0.06em;">Operative &amp; Arena Status</div>
+              <button id="menu-quick-duel-btn" type="button" class="btn btn-primary" style="padding:5px 11px;font-size:11px;">Vote Maps</button>
+            </div>
+            <div class="hub-stat-strip">
+              <div class="hub-stat-cell">
+                <span style="font-size:10px;color:#94a3b8;text-transform:uppercase;">Coins</span>
+                <span id="menu-hub-coins" class="font-display font-mono-num" style="font-size:18px;font-weight:700;color:#fef08a;">0</span>
+              </div>
+              <div class="hub-stat-cell">
+                <span style="font-size:10px;color:#94a3b8;text-transform:uppercase;">Win Rate</span>
+                <span id="menu-hub-winrate" class="font-display font-mono-num" style="font-size:18px;font-weight:700;color:#6ee7b7;">0%</span>
+              </div>
+              <div class="hub-stat-cell">
+                <span style="font-size:10px;color:#94a3b8;text-transform:uppercase;">Armory</span>
+                <span id="menu-hub-owned" class="font-display font-mono-num" style="font-size:18px;font-weight:700;color:#7dd3fc;">2 / 25</span>
+              </div>
+            </div>
+            <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:10px;color:#94a3b8;">Selected Arena</div>
+                <div id="menu-hub-map-name" class="font-display" style="font-size:15px;font-weight:700;color:#fff;">Apex Proving Grounds</div>
+              </div>
+              <span id="menu-hub-map-biome" class="font-mono-num" style="font-size:11px;color:#7dd3fc;">Military Day</span>
+            </div>
+          </div>
+
+          <div class="hub-card" style="padding:13px 18px;gap:8px;">
+            <div style="font-size:10.5px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;">Combat Controls</div>
+            <div class="hub-keys-grid font-mono-num">
+              <span>WASD — Move &amp; Sprint</span><span>Space — Jump / Double Jump</span>
+              <span>Left Ctrl / C — Slide</span><span>LMB / RMB / E — Fire &amp; Aim</span>
+              <span>1 / 2 / Q — Swap Weapon</span><span>R — Reload</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DUEL & LIVE MULTIPLAYER LOBBY VIEW (Full-Viewport) -->
+    <div id="duel-panel" class="duel-panel">
+      <div class="duel-shell">
+        <div class="duel-header-bar">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button id="duel-back-btn" class="btn btn-ghost" style="padding:7px 12px;">← Back</button>
+            <div>
+              <div class="font-display" style="font-size:22px;font-weight:700;color:#fff;text-transform:uppercase;">Duel &amp; Live Multiplayer</div>
+              <div style="font-size:12px;color:#94a3b8;">Vote on 4 arenas, start Live 1v1 / 2v2 matches, host private rooms, or challenge AI</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(15,23,42,0.85);border-radius:9px;padding:7px 12px;min-width:260px;">
+            <span style="font-size:11px;font-weight:600;color:#94a3b8;white-space:nowrap;">Callsign</span>
+            <input id="callsign-input" type="text" maxlength="16" value="Striker" placeholder="Enter callsign" class="font-mono-num" style="width:100%;background:transparent;border:0;color:#fff;font-size:13px;font-weight:600;outline:none;" />
+            <span id="mp-conn-tag" class="font-mono-num" style="font-size:10px;color:#94a3b8;white-space:nowrap;">Connecting...</span>
+          </div>
+        </div>
+
+        <div id="mp-server-wrap" style="display:none;flex-direction:column;gap:5px;border:1px solid rgba(251,146,60,0.4);background:rgba(124,45,18,0.22);border-radius:8px;padding:8px 10px;">
+          <div style="font-size:10px;color:#fed7aa;font-weight:600;">Could not reach server config from Google Sites — use "Copy HTML" inside Rivals Strike (Duel menu) or paste a public App URL:</div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input id="mp-server-input" type="url" value="https://ais-pre-ctagynx6toybswhzlascvf-721831828562.us-west2.run.app" placeholder="https://ais-pre-ctagynx6toybswhzlascvf-721831828562.us-west2.run.app" class="field-input font-mono-num" style="flex:1;min-width:0;font-size:11px;padding:5px 8px;" />
+            <button id="mp-server-btn" class="btn" style="background:#f97316;color:#020617;padding:5px 10px;font-size:11px;">Connect</button>
+          </div>
+        </div>
+
+        <div class="duel-workspace">
+          <div class="duel-col">
+            <div id="duel-map-vote-box" class="map-vote-box" style="padding:14px 16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:#fff;">Arena Map Vote <span style="font-size:11px;color:#7dd3fc;font-weight:600;">· 4 Maps</span></div>
+                  <div id="map-vote-summary" class="font-mono-num" style="font-size:11px;color:#94a3b8;">Your Vote: Proving Grounds · Leading: Proving Grounds</div>
+                </div>
+                <button id="reroll-bot-vote-btn" type="button" class="btn" style="padding:4px 10px;background:#1e293b;border:1px solid rgba(255,255,255,0.16);color:#cbd5e1;font-size:10.5px;">Roll AI Vote</button>
+              </div>
+              <div id="duel-map-grid" class="map-vote-grid"></div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <button id="live-1v1-btn" class="opt-card" style="background:linear-gradient(180deg,#ff9d3b 0%,#f97316 100%);border:2px solid #fed7aa;box-shadow:0 4px 0 #9a3412;color:#020617;padding:15px 16px;border-radius:11px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="font-display" style="font-size:18px;font-weight:700;text-transform:uppercase;">Live 1v1</span>
+                  <span class="font-display" style="font-size:11px;font-weight:700;background:#020617;color:#fb923c;padding:2px 7px;border-radius:5px;">1v1</span>
+                </div>
+                <div style="margin-top:5px;font-size:11.5px;font-weight:700;color:#0f172a;">Quick Match · 200 HP</div>
+              </button>
+
+              <button id="live-2v2-btn" class="opt-card" style="background:linear-gradient(180deg,#0284c7 0%,#0369a1 100%);border:2px solid #7dd3fc;box-shadow:0 4px 0 #0c4a6e;color:#fff;padding:15px 16px;border-radius:11px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="font-display" style="font-size:18px;font-weight:700;color:#fff;text-transform:uppercase;">Live 2v2</span>
+                  <span class="font-display" style="font-size:11px;font-weight:700;background:rgba(2,6,23,0.45);color:#7dd3fc;padding:2px 7px;border-radius:5px;">2v2</span>
+                </div>
+                <div style="margin-top:5px;font-size:11.5px;color:#e0f2fe;">Alpha vs Bravo · First to 3</div>
+              </button>
+            </div>
+
+            <div style="border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.78);border-radius:11px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:14px;font-weight:700;color:#fff;">Solo Duel vs AI</div>
+                  <div id="bot-duel-sub" style="font-size:11.5px;color:#94a3b8;">Offline 1v1 · Random human weapons · Medium AI</div>
+                </div>
+                <div id="bot-diff-group" class="seg-group" style="border:1px solid rgba(255,255,255,0.12);background:rgba(2,6,23,0.85);">
+                  <button type="button" class="seg-btn" data-botdiff="easy">Easy</button>
+                  <button type="button" class="seg-btn active-orange" data-botdiff="medium">Medium</button>
+                  <button type="button" class="seg-btn" data-botdiff="hard">Hard</button>
+                </div>
+              </div>
+              <button id="solo-duel-btn" class="menu-btn menu-btn-loadout" style="padding:12px 16px;" type="button">
+                <div>
+                  <div class="font-display" style="font-size:15px;font-weight:700;color:#fff;text-transform:uppercase;">Start Bot Duel</div>
+                  <div id="bot-diff-desc" style="font-size:11.5px;color:#cbd5e1;">Balanced aim, strafing &amp; random non-alien loadout</div>
+                </div>
+                <span id="bot-diff-badge" class="font-display" style="font-size:12px;font-weight:700;color:#fbbf24;">MEDIUM</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="duel-col">
+            <div style="border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.78);border-radius:11px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:14px;font-weight:700;color:#e2e8f0;">Private Room &amp; Friends</span>
+                <div class="seg-group">
+                  <button id="pm-1v1" class="seg-btn active-orange">1v1</button>
+                  <button id="pm-2v2" class="seg-btn">2v2</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button id="create-room-btn" class="btn" style="background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.45);color:#6ee7b7;padding:8px 13px;">+ Create 1v1</button>
+                <input id="room-code-input" type="text" maxlength="8" placeholder="ROOM CODE" class="field-input font-mono-num" style="flex:1;min-width:0;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;" />
+                <button id="join-room-btn" class="btn" style="background:#1e293b;color:#fff;padding:8px 14px;">Join</button>
+              </div>
+              <div style="flex:1;min-height:140px;display:flex;flex-direction:column;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#94a3b8;margin-bottom:8px;">
+                  <span id="open-rooms-count">Open Lobbies (0)</span>
+                  <button id="refresh-rooms-btn" class="btn" style="padding:3px 9px;background:transparent;color:#7dd3fc;font-size:11px;">Refresh</button>
+                </div>
+                <div id="open-rooms-list" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#64748b;">
+                  No waiting rooms right now — start Quick Match or Create a Room!
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FULL-VIEWPORT ARMORY STUDIO -->
+    <div id="loadout-stage" class="loadout-stage">
+      <!-- LEFT: Scalable Armory Catalog & Gunsmith Workbench -->
+      <div id="loadout-panel" class="loadout-panel">
+        <div class="armory-tabs">
+          <button id="tab-weapon" class="armory-tab active">Armory (25)</button>
+          <button id="tab-attach" class="armory-tab">Attachments</button>
+        </div>
+
+        <div id="panel-weapon" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+          <div class="armory-filters">
+            <div style="display:flex;align-items:center;gap:7px;">
+              <div style="position:relative;flex:1;min-width:0;">
+                <input id="lo-weapon-search" type="text" placeholder="Search weapons or class..." class="field-input" style="width:100%;padding:6px 26px 6px 10px;background:rgba(15,23,42,0.9);" />
+                <button id="lo-search-clear" type="button" style="display:none;position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#94a3b8;cursor:pointer;font-size:13px;">×</button>
+              </div>
+              <div class="seg-group" style="border:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
+                <button id="lo-slot-all" class="seg-btn">All (25)</button>
+                <button id="lo-slot-pri" class="seg-btn active-white">Slot 1 (16)</button>
+                <button id="lo-slot-sec" class="seg-btn">Slot 2 (9)</button>
+              </div>
+            </div>
+            <div id="lo-cat-bar" class="armory-cat-bar"></div>
+          </div>
+
+          <div id="lo-weapon-list" class="armory-list"></div>
+        </div>
+
+        <div id="panel-attach" class="slots-list" style="display:none;">
+          <div class="slot-section">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#e2e8f0;margin-bottom:7px;">
+              <span>Optic Sight</span><span id="lbl-optic" class="font-mono-num" style="font-size:11px;color:#7dd3fc;">Holo Reflex</span>
+            </div>
+            <div class="att-grid-2">
+              <button class="opt-card" data-optic="iron"><div style="font-size:11px;font-weight:700;">Iron Sights</div><div style="font-size:10px;color:#94a3b8;">+35% ADS · +3% Spd</div></button>
+              <button class="opt-card" data-optic="cqb_dot"><div style="font-size:11px;font-weight:700;">Micro Red Dot</div><div style="font-size:10px;color:#94a3b8;">+18% ADS · -15% Sprd</div></button>
+              <button class="opt-card active-sky" data-optic="holo"><div style="font-size:11px;font-weight:700;">Holo Reflex</div><div style="font-size:10px;color:#94a3b8;">-28% Sprd · +6% Rng</div></button>
+              <button class="opt-card" data-optic="precision"><div style="font-size:11px;font-weight:700;">2.5× Marksman</div><div style="font-size:10px;color:#94a3b8;">2.5× Zoom · -58% Sprd</div></button>
+            </div>
+          </div>
+
+          <div class="slot-section">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#e2e8f0;margin-bottom:7px;">
+              <span>Barrel &amp; Muzzle</span><span id="lbl-barrel" class="font-mono-num" style="font-size:11px;color:#7dd3fc;">Heavy Compensator</span>
+            </div>
+            <div class="att-grid-2">
+              <button class="opt-card" data-barrel="short"><div style="font-size:11px;font-weight:700;">CQB Short Barrel</div><div style="font-size:10px;color:#94a3b8;">+22% RPM · +25% ADS</div></button>
+              <button class="opt-card active-sky" data-barrel="compensator"><div style="font-size:11px;font-weight:700;">Heavy Compensator</div><div style="font-size:10px;color:#94a3b8;">-42% Recoil · -28% Blm</div></button>
+              <button class="opt-card" data-barrel="extended"><div style="font-size:11px;font-weight:700;">Long Heavy Barrel</div><div style="font-size:10px;color:#94a3b8;">+14% Dmg · +45% Rng</div></button>
+              <button class="opt-card" data-barrel="suppressor"><div style="font-size:11px;font-weight:700;">Tactical Suppressor</div><div style="font-size:10px;color:#94a3b8;">Silenced · -28% Recoil</div></button>
+            </div>
+          </div>
+
+          <div class="slot-section">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#e2e8f0;margin-bottom:7px;">
+              <span>Magazine &amp; Ammo</span><span id="lbl-mag" class="font-mono-num" style="font-size:11px;color:#7dd3fc;">Quick-Draw Mag</span>
+            </div>
+            <div class="att-grid-2">
+              <button class="opt-card active-sky" data-magstock="quickmag"><div style="font-size:11px;font-weight:700;">Quick-Draw Mag</div><div style="font-size:10px;color:#94a3b8;">-40% Rel · +14% ADS</div></button>
+              <button class="opt-card" data-magstock="extended"><div style="font-size:11px;font-weight:700;">High-Cap Drum</div><div style="font-size:10px;color:#94a3b8;">+55% Cap · +22% Rel</div></button>
+              <button class="opt-card" data-magstock="highcal"><div style="font-size:11px;font-weight:700;">Heavy Hollow-Point</div><div style="font-size:10px;color:#94a3b8;">+18% Dmg · +12% HS</div></button>
+              <button class="opt-card" data-magstock="lightweight"><div style="font-size:11px;font-weight:700;">Polymer Sprint Mag</div><div style="font-size:10px;color:#94a3b8;">+7% Spd · -35% MvSpr</div></button>
+            </div>
+          </div>
+
+          <div class="slot-section">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#e2e8f0;margin-bottom:7px;">
+              <span>Stock &amp; Grip</span><span id="lbl-stock" class="font-mono-num" style="font-size:11px;color:#7dd3fc;">Tactical Stock</span>
+            </div>
+            <div class="att-grid-2">
+              <button class="opt-card active-sky" data-stock="tactical"><div style="font-size:11px;font-weight:700;">Tactical Stock</div><div style="font-size:10px;color:#94a3b8;">-12% Recoil · Balanced</div></button>
+              <button class="opt-card" data-stock="nostock"><div style="font-size:11px;font-weight:700;">Removed / No Stock</div><div style="font-size:10px;color:#94a3b8;">+12% Spd · +35% ADS</div></button>
+              <button class="opt-card" data-stock="heavy_anchor"><div style="font-size:11px;font-weight:700;">Heavy Anchor</div><div style="font-size:10px;color:#94a3b8;">-45% Recoil · -9% Spd</div></button>
+              <button class="opt-card" data-stock="angled"><div style="font-size:11px;font-weight:700;">Angled Carbon</div><div style="font-size:10px;color:#94a3b8;">+22% ADS · -24% Rec</div></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pinned Weapon Finish Selector -->
+        <div style="flex-shrink:0;border-top:1px solid rgba(255,255,255,0.1);background:rgba(2,6,23,0.9);padding:10px 14px;">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px;">
+            <span style="color:#cbd5e1;font-weight:500;">Weapon Finish</span>
+            <span id="sc-skin-name" class="font-mono-num" style="color:#94a3b8;">Cobalt Strike</span>
+          </div>
+          <div class="skin-grid">
+            <button class="opt-card active-sky" data-skin="cobalt" style="display:flex;align-items:center;gap:6px;padding:5px 7px;">
+              <span style="width:10px;height:10px;border-radius:2px;background:#38bdf8;"></span><span style="font-size:11px;">Cobalt</span>
+            </button>
+            <button class="opt-card" data-skin="solar" style="display:flex;align-items:center;gap:6px;padding:5px 7px;">
+              <span style="width:10px;height:10px;border-radius:2px;background:#f97316;"></span><span style="font-size:11px;">Solar</span>
+            </button>
+            <button class="opt-card" data-skin="arctic" style="display:flex;align-items:center;gap:6px;padding:5px 7px;">
+              <span style="width:10px;height:10px;border-radius:2px;background:#e2e8f0;"></span><span style="font-size:11px;">Arctic</span>
+            </button>
+            <button class="opt-card" data-skin="crimson" style="display:flex;align-items:center;gap:6px;padding:5px 7px;">
+              <span style="width:10px;height:10px;border-radius:2px;background:#fb7185;"></span><span style="font-size:11px;">Crimson</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Dominant 3D Weapon Showcase & Ballistics Deck -->
+      <div id="weapon-showcase-panel" class="showcase-panel">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 22px 6px;flex-shrink:0;">
+          <div>
+            <h2 id="lo-weapon-title" class="font-display" style="margin:0;font-size:26px;font-weight:700;color:#fff;letter-spacing:-0.01em;">VX-47 Carbine</h2>
+            <div style="margin-top:3px;font-size:12px;color:#94a3b8;">
+              <span id="lo-slot-badge" style="font-weight:600;color:#7dd3fc;">Slot 1 · Primary</span>
+              <span style="margin:0 6px;color:#475569;">·</span>
+              <span id="lo-weapon-sub">Assault Rifle · AUTO · Standard Muzzle</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div id="lo-shop-actions" style="display:flex;align-items:center;gap:7px;"></div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#cbd5e1;">
+              <span id="sc-skin-dot" style="width:10px;height:10px;border-radius:2px;background:#38bdf8;"></span>
+              <span id="sc-skin-badge">Cobalt Strike</span>
+            </div>
+            <button id="lo-switch-tab-btn" class="btn btn-ghost" style="padding:6px 11px;font-size:11px;color:#7dd3fc;">Customize Attachments</button>
+          </div>
+        </div>
+
+        <div id="weapon-preview-wrap">
+          <div style="position:absolute;bottom:12px;right:16px;display:flex;align-items:center;gap:10px;font-size:11px;color:#94a3b8;z-index:2;" class="font-mono-num">
+            <span>Drag to rotate 360°</span>
+            <button id="lo-reset-view-btn" type="button" style="cursor:pointer;border:1px solid rgba(255,255,255,0.14);background:rgba(15,23,42,0.85);color:#cbd5e1;border-radius:5px;padding:2px 8px;font-size:10px;font-family:inherit;">Reset View</button>
+          </div>
+        </div>
+
+        <div style="flex-shrink:0;border-top:1px solid rgba(255,255,255,0.1);background:rgba(2,6,23,0.86);padding:14px 22px;">
+          <div id="sc-overview-wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:11px;margin-bottom:11px;">
+            <div style="flex:1;min-width:200px;">
+              <div style="font-size:12px;font-weight:600;color:#7dd3fc;margin-bottom:3px;">Weapon Overview</div>
+              <p id="sc-weapon-desc" style="margin:0;font-size:12px;line-height:1.5;color:#cbd5e1;">Modular tactical carbine featuring a milled upper rail, skeletonized handguard, and curved 30-round polymer mag.</p>
+            </div>
+            <div id="sc-mod-summary" style="display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:8px 18px;font-size:12px;">
+              <div><div style="font-size:11px;color:#94a3b8;">Optic Sight</div><div id="sc-optic-val" style="font-weight:600;color:#fff;">Holo Reflex</div></div>
+              <div><div style="font-size:11px;color:#94a3b8;">Barrel &amp; Muzzle</div><div id="sc-barrel-val" style="font-weight:600;color:#fff;">Heavy Compensator</div></div>
+              <div><div style="font-size:11px;color:#94a3b8;">Magazine</div><div id="sc-mag-val" style="font-weight:600;color:#fff;">Quick-Draw Mag</div></div>
+              <div><div style="font-size:11px;color:#94a3b8;">Stock &amp; Grip</div><div id="sc-stock-val" style="font-weight:600;color:#fff;">Tactical Stock</div></div>
+            </div>
+          </div>
+
+          <div class="bars-5">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;"><span>Power</span><span id="bval-pwr" class="font-mono-num" style="color:#e2e8f0;font-weight:600;">80</span></div>
+              <div class="bar-track" style="height:5px;margin-top:4px;"><div id="bar-pwr" class="bar-fill" style="width:80%;background:#fb923c;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;"><span>Rate</span><span id="bval-rpm" class="font-mono-num" style="color:#e2e8f0;font-weight:600;">60</span></div>
+              <div class="bar-track" style="height:5px;margin-top:4px;"><div id="bar-rpm" class="bar-fill" style="width:60%;background:#38bdf8;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;"><span>Control</span><span id="bval-ctrl" class="font-mono-num" style="color:#e2e8f0;font-weight:600;">90</span></div>
+              <div class="bar-track" style="height:5px;margin-top:4px;"><div id="bar-ctrl" class="bar-fill" style="width:90%;background:#34d399;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;"><span>Range</span><span id="bval-rng" class="font-mono-num" style="color:#e2e8f0;font-weight:600;">58</span></div>
+              <div class="bar-track" style="height:5px;margin-top:4px;"><div id="bar-rng" class="bar-fill" style="width:58%;background:#a78bfa;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;"><span>Speed</span><span id="bval-mob" class="font-mono-num" style="color:#e2e8f0;font-weight:600;">55</span></div>
+              <div class="bar-track" style="height:5px;margin-top:4px;"><div id="bar-mob" class="bar-fill" style="width:55%;background:#fcd34d;"></div></div>
+            </div>
+          </div>
+          <div id="stats-detail-grid" class="stats-detail-grid font-mono-num"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="home-bottom" class="home-bottom">
+      <div id="home-device-hint" style="font-size:11px;color:#94a3b8;">
+        PC Mode: Click to Lock Mouse · WASD Move · Drag right to rotate
+      </div>
+      <div class="font-mono-num" style="font-size:11px;color:#64748b;">
+        4 Arenas · 25 Weapons · Live 1v1 &amp; 2v2
+      </div>
+    </div>
+  </div>
+
+  <div id="damage-vignette"></div>
+  <div id="damage-dir-wrap">
+    <div id="damage-dir">
+      <svg viewBox="0 0 120 40"><path d="M12 30 Q60 4 108 30 L96 36 Q60 16 24 36 Z" fill="#ef4444" /></svg>
+    </div>
+  </div>
+
+  <!-- GAMEPLAY OVERLAYS -->
+  <div id="sniper-scope">
+    <div id="scope-ring" class="scope-ring">
+      <div class="scope-h"></div>
+      <div class="scope-v"></div>
+      <div class="scope-tick-h" style="top:34%;width:16px;"></div>
+      <div class="scope-tick-h" style="top:62%;width:20px;"></div>
+      <div class="scope-tick-h" style="top:70%;width:32px;"></div>
+      <div class="scope-tick-v" style="left:36%;"></div>
+      <div class="scope-tick-v" style="left:64%;"></div>
+      <div id="scope-dot" class="scope-dot"></div>
+      <div class="scope-top-tag font-mono-num">
+        <span id="scope-zoom" style="color:#7dd3fc;">2.5×</span>
+        <span style="color:#475569;">·</span>
+        <span id="scope-focus-lbl" style="color:#cbd5e1;">SHIFT: FOCUS</span>
+      </div>
+      <div class="scope-bot-wrap font-mono-num">
+        <div style="display:flex;align-items:center;gap:10px;background:rgba(2,6,23,0.86);padding:4px 12px;border-radius:5px;font-size:11px;font-weight:600;">
+          <span id="scope-dist" style="color:#e2e8f0;">--m</span>
+          <span style="color:#475569;">·</span>
+          <div style="width:64px;height:6px;background:#1e293b;border-radius:2px;overflow:hidden;"><div id="scope-focus-bar" style="width:100%;height:100%;background:#38bdf8;"></div></div>
+        </div>
+        <div id="scope-hint" class="scope-hint">Holo Reflex · E / RMB Exit</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="crosshair">
+    <div id="ch-dot" class="ch-dot"></div>
+    <div id="ch-ticks">
+      <div id="ch-top" class="ch-tick" style="width:2px;height:10px;left:-1px;"></div>
+      <div id="ch-bot" class="ch-tick" style="width:2px;height:10px;left:-1px;"></div>
+      <div id="ch-left" class="ch-tick" style="height:2px;width:10px;top:-1px;"></div>
+      <div id="ch-right" class="ch-tick" style="height:2px;width:10px;top:-1px;"></div>
+    </div>
+    <div id="ads-telemetry" class="font-mono-num">
+      <span id="ads-tel-label" style="color:#7dd3fc;">Holo · 1.4×</span>
+      <span style="color:#475569;">·</span>
+      <span id="ads-tel-dist" style="color:#e2e8f0;">--m</span>
+      <span style="color:#475569;">·</span>
+      <span id="ads-tel-focus" style="color:#94a3b8;">SHIFT FOCUS</span>
+      <div style="width:40px;height:4px;background:#1e293b;border-radius:2px;overflow:hidden;"><div id="ads-tel-bar" style="width:100%;height:100%;background:#38bdf8;"></div></div>
+    </div>
+    <div id="reload-bar-wrap"><div id="reload-bar-fill"></div></div>
+    <div id="overheat-warn" class="font-mono-num" style="display:none;position:absolute;top:40px;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:4px;background:rgba(2,6,23,0.88);border:1px solid rgba(251,191,36,0.55);font-size:10px;font-weight:700;letter-spacing:0.06em;white-space:nowrap;color:#fbbf24;">HIGH HEAT</div>
+  </div>
+
+  <div id="hitmarker-wrap">
+    <div class="hm-bar" style="transform:rotate(45deg) translateY(-10px);"></div>
+    <div class="hm-bar" style="transform:rotate(135deg) translateY(-10px);"></div>
+    <div class="hm-bar" style="transform:rotate(225deg) translateY(-10px);"></div>
+    <div class="hm-bar" style="transform:rotate(315deg) translateY(-10px);"></div>
+    <div id="hm-elim">ELIM</div>
+  </div>
+
+  <div id="killfeed"></div>
+
+  <div id="remote-markers"></div>
+
+  <div id="round-overlay">
+    <div class="round-card">
+      <div id="ro-sub" class="font-mono-num" style="font-size:12px;color:#94a3b8;">Round Complete</div>
+      <h2 id="ro-title" class="font-display" style="font-size:36px;margin:8px 0 6px;color:#fff;">Victory</h2>
+      <div id="ro-score" class="font-mono-num" style="font-size:14px;color:#cbd5e1;margin-bottom:12px;">Score 0 - 0</div>
+      <div id="ro-rewards" class="ro-reward-box" style="display:none;"></div>
+      <div id="ro-live-players" style="display:none;min-width:260px;border:1px solid rgba(255,255,255,0.1);background:rgba(15,23,42,0.78);border-radius:8px;padding:8px 10px;margin-bottom:14px;font-size:12px;"></div>
+      <div id="ro-map-vote" style="display:none;flex-direction:column;gap:6px;margin-bottom:14px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.72);">
+        <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#7dd3fc;">Vote Next Map</div>
+        <div id="ro-map-vote-row" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button id="ro-home-btn" class="btn btn-ghost" style="display:none;">Change Loadout</button>
+        <button id="ro-btn" class="btn btn-primary" style="display:none;">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div class="top-row">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="home-btn" class="btn btn-ghost">Loadout</button>
+        <div class="hud-box brand-box">
+          <span class="font-display" style="font-weight:700;color:#fff;">Rivals Strike</span>
+          <span style="color:#475569;">/</span>
+          <span id="state-label" class="font-mono-num" style="color:#7dd3fc;">Idle</span>
+        </div>
+      </div>
+
+      <div id="live-board-wrap" style="display:none;flex-direction:column;align-items:center;gap:6px;">
+        <div class="hud-box score-box">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+              <span id="alpha-lbl" style="font-size:11px;font-weight:700;color:#7dd3fc;">Alpha</span>
+              <div id="alpha-hp-bars" style="display:flex;gap:4px;"></div>
+            </div>
+            <span id="alpha-score" class="font-display font-mono-num" style="font-size:24px;font-weight:700;color:#7dd3fc;">0</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;align-items:center;padding:0 4px;">
+            <span id="live-mode-rnd" class="font-mono-num" style="font-size:11px;font-weight:600;color:#cbd5e1;white-space:nowrap;">LIVE 1v1 · R1</span>
+            <span id="live-room-code" class="font-mono-num" style="font-size:10px;color:#94a3b8;">Room ------</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:9px;">
+            <span id="bravo-score" class="font-display font-mono-num" style="font-size:24px;font-weight:700;color:#fb923c;">0</span>
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;">
+              <span id="bravo-lbl" style="font-size:11px;font-weight:700;color:#fdba74;">Bravo</span>
+              <div id="bravo-hp-bars" style="display:flex;gap:4px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="live-waiting-bar" class="waiting-bar">
+          <span id="live-wait-text" style="color:#e2e8f0;">Waiting for players (1/2)</span>
+          <button id="copy-invite-btn" class="btn" style="padding:3px 8px;background:rgba(56,189,248,0.2);color:#7dd3fc;font-size:11px;">Copy Invite</button>
+          <button id="switch-team-btn" class="btn" style="padding:3px 8px;background:#1e293b;color:#e2e8f0;font-size:11px;">Switch Team</button>
+          <button id="start-early-btn" class="btn" style="display:none;padding:3px 9px;background:#10b981;color:#020617;font-size:11px;">Start Now</button>
+          <div id="live-wait-maps" class="wait-map-row"></div>
+        </div>
+
+        <div id="spectate-banner" class="spectate-banner">Eliminated · Spectating</div>
+      </div>
+
+      <div id="duel-board" class="hud-box score-box">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:#7dd3fc;font-weight:600;">You</span>
+          <span id="p-score" class="font-display font-mono-num" style="font-size:24px;font-weight:700;">0</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <span id="round-label" class="font-mono-num" style="font-size:11px;color:#cbd5e1;">Round 1 · First to 3</span>
+          <div id="rival-hp-track" class="bar-track" style="width:92px;height:6px;margin-top:4px;transition:box-shadow 0.08s;">
+            <div id="rival-hp-bar" class="bar-fill" style="width:100%;background:#f97316;"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="r-score" class="font-display font-mono-num" style="font-size:24px;font-weight:700;color:#fb923c;">0</span>
+          <span style="font-size:12px;color:#fdba74;font-weight:600;">Rival</span>
+        </div>
+      </div>
+
+      <div id="range-board" class="hud-box score-box" style="display:none;pointer-events:auto;gap:10px;flex-wrap:wrap;">
+        <span id="mode-banner-text" class="font-display" style="font-size:13px;font-weight:700;">Practice Range · Moving Targets Active</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#fbbf24;">Map</span>
+          <select id="range-map-select" class="range-try-select" style="border-color:rgba(251,191,36,0.5);color:#fef08a;" title="Switch arena map"></select>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#7dd3fc;">Try Gun</span>
+          <select id="range-try-select" class="range-try-select" title="Test any weapon in Practice Range"></select>
+          <button id="range-buy-btn" type="button" class="shop-unlock-btn" style="display:none;padding:4px 9px;font-size:10px;"></button>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <div class="seg-group" style="border:2px solid rgba(255,255,255,0.14);background:rgba(2,6,23,0.9);pointer-events:auto;">
+          <button id="hud-dev-pc" class="seg-btn active-sky">PC</button>
+          <button id="hud-dev-mobile" class="seg-btn">Mobile</button>
+        </div>
+        <button id="lock-btn" class="btn btn-primary">Lock Mouse</button>
+        <button id="hud-settings-btn" class="btn btn-ghost">Settings</button>
+        <button id="reset-btn" class="btn btn-ghost">Reset</button>
+        <button id="mute-btn" class="btn btn-ghost">Sound On</button>
+      </div>
+    </div>
+
+    <button id="pc-lock-banner">Click here or Arena to lock mouse onto screen (ESC to unlock)</button>
+
+    <div id="mobile-controls">
+      <div id="touch-aim-pad"></div>
+      <div id="touch-joy" class="tctrl-node" data-tctrl="joy" style="left:12%;top:72%;">
+        <div id="touch-joy-knob"></div>
+        <span style="position:absolute;bottom:7px;font-size:9px;font-weight:700;color:rgba(203,213,225,0.85);letter-spacing:0.08em;pointer-events:none;">MOVE</span>
+      </div>
+      <button id="touch-cam-btn" class="tctrl-node touch-btn is-pill" data-tctrl="cam" style="left:74%;top:50%;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span id="touch-cam-lbl">1ST</span>
+      </button>
+      <button id="touch-reload-btn" class="tctrl-node touch-btn is-pill is-reload" data-tctrl="reload" style="left:87%;top:50%;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>RELOAD</span>
+      </button>
+      <button id="touch-slide-btn" class="tctrl-node touch-btn" data-tctrl="slide" style="left:66%;top:62%;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 17h10l6-5"/><path d="m14 9 6 3-3 5"/></svg>
+        <span>SLIDE</span>
+      </button>
+      <button id="touch-jump-btn" class="tctrl-node touch-btn" data-tctrl="jump" style="left:76%;top:59%;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m18 15-6-6-6 6"/><path d="M12 9v10"/></svg>
+        <span>JUMP</span>
+      </button>
+      <button id="touch-ads-btn" class="tctrl-node touch-btn is-ads" data-tctrl="ads" style="left:75%;top:74%;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        <span>AIM</span>
+      </button>
+      <button id="touch-fire-btn" class="tctrl-node touch-fire-btn" data-tctrl="fire" style="left:89%;top:69%;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg>
+        <span>FIRE</span>
+      </button>
+    </div>
+
+    <div class="bottom-row">
+      <div class="hud-box vitals-box">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;">
+          <div>
+            <span id="hp-val" class="font-display font-mono-num" style="font-size:28px;font-weight:700;">200</span>
+            <span class="font-mono-num" style="font-size:11px;color:#94a3b8;">/ 200 HP</span>
+          </div>
+          <span id="aim-mode-val" class="font-mono-num" style="font-size:12px;font-weight:600;color:#cbd5e1;">Ready</span>
+        </div>
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;">
+          <div class="bar-track" style="height:8px;"><div id="hp-bar" class="bar-fill" style="width:100%;background:#34d399;"></div></div>
+          <div class="bar-track" style="height:5px;"><div id="stam-bar" class="bar-fill" style="width:100%;background:#fbbf24;"></div></div>
+        </div>
+        <div class="font-mono-num" style="margin-top:8px;display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;">
+          <span id="speed-val">0.0 m/s</span>
+          <span id="stance-val">Grounded</span>
+        </div>
+      </div>
+
+      <div class="dock-wrap">
+        <button id="dock-toggle" class="dock-toggle">Hide Controls (H)</button>
+        <div id="dock-panel" class="dock-panel">
+          <div class="seg-group">
+            <button class="seg-btn active-orange" data-mode="duel">1v1 Duel</button>
+            <button class="seg-btn" data-mode="range">Range</button>
+            <button class="seg-btn" data-mode="lab">Lab</button>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn active-sky" data-cam="first">1st</button>
+            <button class="seg-btn" data-cam="third">3rd</button>
+            <button class="seg-btn" data-cam="orbit">Rig Orbit</button>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn active-white" data-anim="">Live</button>
+            <button class="seg-btn" data-anim="walk">Walk</button>
+            <button class="seg-btn" data-anim="run">Run</button>
+            <button class="seg-btn" data-anim="jump">Jump</button>
+            <button class="seg-btn" data-anim="reload">Reload</button>
+            <button class="seg-btn" data-anim="shoot">Shoot</button>
+          </div>
+          <span style="font-size:11px;color:#94a3b8;white-space:nowrap;">WASD Move · Space Jump · Left Ctrl Slide · LMB Shoot · RMB / E Aim · 1/2/Q Swap · R Reload</span>
+        </div>
+      </div>
+
+      <div class="hud-box weapon-box">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;">
+          <div>
+            <div id="w-name" class="font-display" style="font-size:14px;font-weight:700;">VX-47 Carbine</div>
+            <div id="w-cat" style="font-size:11px;color:#94a3b8;">Holo Reflex · Compensator</div>
+          </div>
+          <div class="font-display font-mono-num">
+            <span id="ammo-mag" style="font-size:28px;font-weight:700;">30</span>
+            <span id="ammo-res" style="font-size:13px;color:#94a3b8;">/ 150</span>
+          </div>
+        </div>
+        <div id="heat-wrap" style="display:none;margin-top:6px;">
+          <div class="font-mono-num" style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;margin-bottom:3px;">
+            <span id="heat-lbl" style="color:#6ee7b7;">CORE HEAT</span>
+            <span id="heat-pct" style="color:#6ee7b7;">0%</span>
+          </div>
+          <div class="bar-track" style="height:5px;"><div id="heat-bar-fill" class="bar-fill" style="width:0%;background:#39ff9a;"></div></div>
+        </div>
+        <div class="weapon-grid">
+          <button id="slot1-btn" class="opt-card active-orange" style="padding:6px 8px;">
+            <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;" class="font-mono-num">
+              <span>[1] PRIMARY</span><span id="slot1-ammo">30/150</span>
+            </div>
+            <div id="slot1-name" class="font-display" style="font-size:11px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">VX-47 Carbine</div>
+          </button>
+          <button id="slot2-btn" class="opt-card" style="padding:6px 8px;">
+            <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;" class="font-mono-num">
+              <span>[2] SECONDARY</span><span id="slot2-ammo">15/90</span>
+            </div>
+            <div id="slot2-name" class="font-display" style="font-size:11px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">P-12 Tactical</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="settings-card">
+      <div class="settings-head">
+        <div>
+          <h2 id="settings-modal-title" class="font-display" style="margin:0;font-size:22px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:0.03em;">Settings</h2>
+          <div style="font-size:11px;color:#94a3b8;">Adjust aim sensitivity, button size, screen positions, and crosshair</div>
+        </div>
+        <button id="settings-close-btn" class="btn btn-ghost" type="button">Close</button>
+      </div>
+
+      <div class="settings-tabs">
+        <button class="settings-tab active" data-stab="sens" type="button">Sensitivity</button>
+        <button class="settings-tab" data-stab="buttons" type="button">Buttons &amp; Layout</button>
+        <button class="settings-tab" data-stab="crosshair" type="button">Crosshair</button>
+      </div>
+
+      <div class="settings-body">
+        <!-- TAB 1: SENSITIVITY & CONTROLS -->
+        <div id="stab-sens" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="settings-grid-2">
+            <div class="set-row">
+              <div class="set-row-top">
+                <div><div class="set-lbl">Look Sensitivity</div><div class="set-sub">Overall horizontal &amp; vertical aim speed</div></div>
+                <span id="val-look-sens" class="set-val">1.00×</span>
+              </div>
+              <input id="inp-look-sens" class="rivals-range" type="range" min="0.20" max="3.00" step="0.05" value="1.00" />
+            </div>
+
+            <div class="set-row">
+              <div class="set-row-top">
+                <div><div class="set-lbl">ADS / Scope Multiplier</div><div class="set-sub">Aim-down-sights &amp; sniper zoom sensitivity</div></div>
+                <span id="val-ads-sens" class="set-val">1.00×</span>
+              </div>
+              <input id="inp-ads-sens" class="rivals-range" type="range" min="0.20" max="2.00" step="0.05" value="1.00" />
+            </div>
+
+            <div class="set-row">
+              <div class="set-row-top">
+                <div><div class="set-lbl">Touch Aim Sensitivity</div><div class="set-sub">Mobile swipe look responsiveness</div></div>
+                <span id="val-touch-sens" class="set-val">1.00×</span>
+              </div>
+              <input id="inp-touch-sens" class="rivals-range" type="range" min="0.30" max="3.00" step="0.05" value="1.00" />
+            </div>
+
+            <div class="set-row">
+              <div class="set-row-top">
+                <div><div class="set-lbl">Field of View (FOV)</div><div class="set-sub">Hip-fire camera width (60°–105°)</div></div>
+                <span id="val-fov" class="set-val">76°</span>
+              </div>
+              <input id="inp-fov" class="rivals-range" type="range" min="60" max="105" step="1" value="76" />
+            </div>
+
+            <div class="set-row">
+              <div class="set-row-top">
+                <div><div class="set-lbl">Invert Y-Axis</div><div class="set-sub">Flip vertical look direction</div></div>
+                <div class="seg-group">
+                  <button id="inv-y-off" class="seg-btn active-emerald" type="button">Off</button>
+                  <button id="inv-y-on" class="seg-btn" type="button">On</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="set-row">
+              <div class="set-row-top">
+                <div><div class="set-lbl">Auto-Sprint</div><div class="set-sub">Sprint automatically when moving forward</div></div>
+                <div class="seg-group">
+                  <button id="autosprint-off" class="seg-btn active-emerald" type="button">Off</button>
+                  <button id="autosprint-on" class="seg-btn" type="button">On</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: BUTTON SIZE & LOCATION -->
+        <div id="stab-buttons" style="display:none;flex-direction:column;gap:14px;">
+          <div class="settings-grid-2">
+            <div class="set-row">
+              <div class="set-row-top" style="flex-wrap:wrap;">
+                <div><div class="set-lbl">Touch Buttons Visibility</div><div class="set-sub">Show on-screen buttons in match</div></div>
+                <div class="seg-group">
+                  <button id="tshow-auto" class="seg-btn active-sky" type="button">Auto</button>
+                  <button id="tshow-always" class="seg-btn" type="button">Always On</button>
+                  <button id="tshow-off" class="seg-btn" type="button">Off</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="set-row" style="background:linear-gradient(135deg, rgba(14,165,233,0.16), rgba(15,23,42,0.88));border-color:rgba(56,189,248,0.42);">
+              <div class="set-row-top" style="flex-wrap:wrap;">
+                <div>
+                  <div class="set-lbl" style="color:#7dd3fc;">Interactive Layout Editor</div>
+                  <div class="set-sub">Drag every button anywhere on screen and pinch/slide its size live</div>
+                </div>
+                <button id="open-layout-editor-btn" class="btn btn-rivals-sky" type="button">Edit Button Layout</button>
+              </div>
+            </div>
+
+            <div class="set-row">
+              <div class="set-row-top">
+                <div><div class="set-lbl">Global Button Size</div><div class="set-sub">Scale all touch controls together</div></div>
+                <span id="val-btn-scale" class="set-val">100%</span>
+              </div>
+              <input id="inp-btn-scale" class="rivals-range" type="range" min="0.65" max="1.60" step="0.05" value="1.00" />
+            </div>
+
+            <div class="set-row">
+              <div class="set-row-top">
+                <div><div class="set-lbl">Button Opacity</div><div class="set-sub">Transparency of on-screen touch buttons</div></div>
+                <span id="val-btn-op" class="set-val">92%</span>
+              </div>
+              <input id="inp-btn-op" class="rivals-range" type="range" min="0.35" max="1.00" step="0.05" value="0.92" />
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-lbl" style="margin-bottom:2px;">Quick Presets</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+              <button class="opt-card" data-lpreset="default" type="button" style="text-align:center;font-size:11px;font-weight:700;">Default</button>
+              <button class="opt-card" data-lpreset="claw" type="button" style="text-align:center;font-size:11px;font-weight:700;">4-Finger Claw</button>
+              <button class="opt-card" data-lpreset="large" type="button" style="text-align:center;font-size:11px;font-weight:700;">Large Thumb</button>
+              <button class="opt-card" data-lpreset="lefty" type="button" style="text-align:center;font-size:11px;font-weight:700;">Left-Handed</button>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-row-top" style="flex-wrap:wrap;margin-bottom:4px;">
+              <div class="set-lbl">Per-Button Fine Tuning</div>
+              <button id="reset-layout-btn" class="btn btn-ghost" type="button" style="padding:4px 9px;font-size:10px;">Reset Positions</button>
+            </div>
+            <div id="btn-sel-group" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;">
+              <button class="seg-btn active-sky" data-bsel="joy" type="button">Joystick</button>
+              <button class="seg-btn" data-bsel="fire" type="button">Fire</button>
+              <button class="seg-btn" data-bsel="ads" type="button">Aim</button>
+              <button class="seg-btn" data-bsel="jump" type="button">Jump</button>
+              <button class="seg-btn" data-bsel="slide" type="button">Slide</button>
+              <button class="seg-btn" data-bsel="reload" type="button">Reload</button>
+              <button class="seg-btn" data-bsel="cam" type="button">Cam</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;margin-bottom:4px;">
+                  <span>Size</span><span id="val-one-scale" class="font-mono-num" style="color:#7dd3fc;">100%</span>
+                </div>
+                <input id="inp-one-scale" class="rivals-range" type="range" min="0.65" max="1.75" step="0.05" value="1.00" />
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;margin-bottom:4px;">
+                  <span>X Pos</span><span id="val-one-x" class="font-mono-num" style="color:#7dd3fc;">12%</span>
+                </div>
+                <input id="inp-one-x" class="rivals-range" type="range" min="6" max="94" step="1" value="12" />
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;margin-bottom:4px;">
+                  <span>Y Pos</span><span id="val-one-y" class="font-mono-num" style="color:#7dd3fc;">72%</span>
+                </div>
+                <input id="inp-one-y" class="rivals-range" type="range" min="14" max="88" step="1" value="72" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: CROSSHAIR -->
+        <div id="stab-crosshair" style="display:none;flex-direction:column;gap:14px;">
+          <div class="settings-grid-2">
+            <div class="set-row">
+              <div class="set-row-top" style="flex-wrap:wrap;">
+                <div><div class="set-lbl">Crosshair Color</div><div class="set-sub">Reticle accent color for hip &amp; dot aim</div></div>
+                <div id="ch-color-swatches" style="display:flex;align-items:center;gap:8px;">
+                  <button class="color-swatch active" data-chcol="#ffffff" type="button" style="background:#ffffff;" aria-label="White"></button>
+                  <button class="color-swatch" data-chcol="#38bdf8" type="button" style="background:#38bdf8;" aria-label="Cyan"></button>
+                  <button class="color-swatch" data-chcol="#34d399" type="button" style="background:#34d399;" aria-label="Emerald"></button>
+                  <button class="color-swatch" data-chcol="#fbbf24" type="button" style="background:#fbbf24;" aria-label="Amber"></button>
+                  <button class="color-swatch" data-chcol="#ef4444" type="button" style="background:#ef4444;" aria-label="Red"></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="set-row">
+              <div class="set-row-top">
+                <div><div class="set-lbl">Crosshair Scale</div><div class="set-sub">Size of reticle ticks &amp; center dot</div></div>
+                <span id="val-ch-scale" class="set-val">1.00×</span>
+              </div>
+              <input id="inp-ch-scale" class="rivals-range" type="range" min="0.60" max="1.80" step="0.05" value="1.00" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="settings-foot">
+        <button id="settings-reset-all-btn" class="btn btn-ghost" type="button">Reset All Defaults</button>
+        <button id="settings-done-btn" class="btn btn-rivals-green" type="button">Save &amp; Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT MODAL (Standalone under Settings on Main Menu, Username + Password only) -->
+  <div id="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="settings-card">
+      <div class="settings-head">
+        <div>
+          <h2 id="account-modal-title" class="font-display" style="margin:0;font-size:22px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:0.03em;">Account</h2>
+          <div style="font-size:11px;color:#94a3b8;">Username &amp; 6+ char password — save coins, win rate, favorite gun &amp; unlocks</div>
+        </div>
+        <button id="account-close-btn" class="btn btn-ghost" type="button">Close</button>
+      </div>
+
+      <div class="settings-body">
+        <div id="acc-feedback" class="acc-feedback"></div>
+
+        <div id="acc-signed-out" class="set-row" style="gap:10px;">
+          <div class="set-row-top" style="flex-wrap:wrap;">
+            <div>
+              <div class="set-lbl">Cloud Profile</div>
+              <div class="set-sub">No email required — pick a username and a 6+ character password</div>
+            </div>
+            <div class="seg-group">
+              <button id="acc-mode-signin" class="seg-btn active-emerald" type="button">Sign In</button>
+              <button id="acc-mode-signup" class="seg-btn" type="button">Sign Up</button>
+            </div>
+          </div>
+
+          <div class="acc-auth-grid">
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label for="acc-username" style="font-size:11px;font-weight:600;color:#cbd5e1;">Username</label>
+              <input id="acc-username" type="text" maxlength="16" placeholder="2–16 characters" class="field-input" style="width:100%;" autocomplete="username" />
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <label for="acc-password" style="font-size:11px;font-weight:600;color:#cbd5e1;">Password</label>
+              <input id="acc-password" type="password" minlength="6" placeholder="Min 6 characters" class="field-input" style="width:100%;" autocomplete="current-password" />
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:2px;">
+            <span style="font-size:10px;color:#94a3b8;">Matches earn 10–30 Coins based on win speed</span>
+            <button id="acc-submit-btn" class="btn btn-rivals-green" type="button">Sign In</button>
+          </div>
+        </div>
+
+        <div id="acc-signed-in" class="set-row" style="display:none;background:linear-gradient(135deg, rgba(16,185,129,0.14), rgba(15,23,42,0.9));border-color:rgba(52,211,153,0.42);">
+          <div class="set-row-top" style="flex-wrap:wrap;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span id="acc-profile-name" class="font-display" style="font-size:17px;font-weight:700;color:#fff;">Striker</span>
+                <span id="acc-sync-badge" class="font-mono-num" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.45);color:#6ee7b7;">Synced</span>
+              </div>
+              <div id="acc-profile-sub" class="font-mono-num" style="font-size:11px;color:#94a3b8;margin-top:2px;">Username account · Cloud saved</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button id="acc-sync-btn" class="btn btn-ghost" type="button" style="padding:6px 10px;font-size:11px;color:#7dd3fc;">Sync Now</button>
+              <button id="acc-signout-btn" class="btn btn-ghost" type="button" style="padding:6px 10px;font-size:11px;color:#fca5a5;">Sign Out</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-row-top" style="margin-bottom:2px;">
+            <div>
+              <div id="acc-stats-heading" class="set-lbl">Player Stats &amp; Armory</div>
+              <div id="acc-stats-sub" class="set-sub">Local session data — sign in to save to cloud</div>
+            </div>
+          </div>
+          <div class="acc-stat-grid">
+            <div class="acc-stat-card" style="border-color:rgba(251,191,36,0.32);">
+              <span class="acc-stat-lbl" style="color:#fcd34d;">Coins</span>
+              <span id="acc-stat-coins" class="acc-stat-val" style="color:#fef08a;">0</span>
+              <span class="acc-stat-sub">Win matches for +10 to +30</span>
+            </div>
+            <div class="acc-stat-card" style="border-color:rgba(52,211,153,0.32);">
+              <span class="acc-stat-lbl" style="color:#6ee7b7;">Win Rate</span>
+              <span id="acc-stat-winrate" class="acc-stat-val">0%</span>
+              <span id="acc-stat-record" class="acc-stat-sub">0W · 0L · Best --s</span>
+            </div>
+            <div class="acc-stat-card" style="border-color:rgba(56,189,248,0.32);">
+              <span class="acc-stat-lbl" style="color:#7dd3fc;">Favorite Weapon</span>
+              <span id="acc-stat-fav" class="acc-stat-val" style="font-size:14px;">VX-47 Carbine</span>
+              <span id="acc-stat-fav-sub" class="acc-stat-sub">Most kills &amp; rounds</span>
+            </div>
+            <div class="acc-stat-card" style="border-color:rgba(167,139,250,0.32);">
+              <span class="acc-stat-lbl" style="color:#c4b5fd;">Weapons Owned</span>
+              <span id="acc-stat-owned" class="acc-stat-val">2 / 25</span>
+              <span class="acc-stat-sub">Shop weapons 200–4500 Coins</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-foot">
+        <span style="font-size:11px;color:#94a3b8;">Coins &amp; weapon unlocks save automatically</span>
+        <button id="account-done-btn" class="btn btn-rivals-green" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE DRAG & DROP LAYOUT EDITOR -->
+  <div id="layout-editor">
+    <div class="le-toolbar">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="font-display" style="font-size:13px;font-weight:700;color:#7dd3fc;text-transform:uppercase;">HUD Editor</span>
+        <span style="color:#475569;">·</span>
+        <span id="le-sel-name" class="font-mono-num" style="font-size:12px;font-weight:700;color:#fff;">Joystick</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;min-width:170px;">
+        <span style="font-size:11px;color:#cbd5e1;white-space:nowrap;">Size</span>
+        <input id="le-sel-scale" class="rivals-range" type="range" min="0.65" max="1.75" step="0.05" value="1.00" style="width:110px;" />
+        <span id="le-sel-scale-val" class="font-mono-num" style="font-size:11px;font-weight:700;color:#6ee7b7;min-width:38px;">100%</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button id="le-reset-btn" class="btn btn-ghost" type="button" style="padding:6px 10px;font-size:11px;">Reset</button>
+        <button id="le-done-btn" class="btn btn-rivals-green" type="button" style="padding:6px 14px;font-size:11px;">Save Layout</button>
+      </div>
+    </div>
+    <div id="le-stage" style="position:fixed;inset:0;pointer-events:auto;"></div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+
+</body>
+</html>
