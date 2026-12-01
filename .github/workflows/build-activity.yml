@@ -1,0 +1,33 @@
+name: Build activity
+
+on:
+  push:
+    paths:
+      - 'activity-src/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install and build
+        working-directory: activity-src
+        run: |
+          npm install
+          npm run build
+      - name: Publish to activity folder
+        run: |
+          rm -rf activity
+          cp -r activity-src/dist activity
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A activity
+          git commit -m "Build activity" || echo "No changes"
+          git push
